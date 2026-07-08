@@ -35,6 +35,10 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Exception handler (must be outermost — added first)
+from app.middleware.exception_middleware import ExceptionMiddleware
+app.add_middleware(ExceptionMiddleware)
+
 # CORS
 app.add_middleware(
     CORSMiddleware,

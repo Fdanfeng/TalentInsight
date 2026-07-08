@@ -73,6 +73,8 @@ class TalentService:
         self, db: AsyncSession, data: TalentCreate
     ) -> TalentDetailResponse:
         talent = await self.talent_repo.create(db, data.model_dump())
+        # Re-fetch with eagerly loaded relationships for the detail response
+        talent = await self.talent_repo.get_by_id_with_details(db, talent.id)
         return TalentDetailResponse.model_validate(talent)
 
     async def update_talent(
@@ -81,9 +83,11 @@ class TalentService:
         talent = await self.talent_repo.get_by_id_with_details(db, talent_id)
         if not talent:
             raise HTTPException(status_code=404, detail="人才不存在")
-        talent = await self.talent_repo.update(
+        await self.talent_repo.update(
             db, talent, data.model_dump(exclude_unset=True)
         )
+        # Re-fetch with eagerly loaded relationships for the detail response
+        talent = await self.talent_repo.get_by_id_with_details(db, talent_id)
         return TalentDetailResponse.model_validate(talent)
 
     async def delete_talent(self, db: AsyncSession, talent_id: str) -> None:

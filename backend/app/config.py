@@ -9,9 +9,19 @@ class Settings(BaseSettings):
     DEBUG: bool = True
     SECRET_KEY: str = "change-me-to-a-random-secret-key"
 
-    # Database (default: SQLite for local dev; switch to PostgreSQL for production)
+    # Database
+    # Dev (SQLite):   sqlite+aiosqlite:///./talentinsight.db
+    # Prod (Postgres): postgresql+asyncpg://postgres:postgres@localhost:5432/talentinsight
     DATABASE_URL: str = "sqlite+aiosqlite:///./talentinsight.db"
-    DATABASE_URL_SYNC: str = "sqlite:///./talentinsight.db"
+    # Sync URL for Alembic migrations
+    @property
+    def DATABASE_URL_SYNC(self) -> str:
+        """Return the synchronous equivalent of DATABASE_URL for Alembic."""
+        if self.DATABASE_URL.startswith("postgresql+asyncpg"):
+            return self.DATABASE_URL.replace("postgresql+asyncpg", "postgresql+psycopg2")
+        elif self.DATABASE_URL.startswith("sqlite+aiosqlite"):
+            return self.DATABASE_URL.replace("sqlite+aiosqlite", "sqlite")
+        return self.DATABASE_URL
 
     # Redis
     REDIS_URL: str = "redis://localhost:6379/0"
